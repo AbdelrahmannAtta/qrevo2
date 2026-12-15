@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -24,6 +23,14 @@ interface MenuPageViewProps {
   table: Table | null;
 }
 
+// الألوان الداكنة بتتطبق على متغيرات الـ CSS اللي الكومبوننت بيستخدمها
+const darkTheme = {
+  '--brand-text': '#EDE3CC',
+  '--brand-text-muted': '#A8A096',
+  '--brand-primary': '#D4B67E',
+  '--brand-border': 'rgba(212,182,126,0.25)',
+  '--brand-surface-soft': '#2A2118',
+} as React.CSSProperties;
 export function MenuPageView({ restaurant, table }: MenuPageViewProps) {
   const locale = useLanguageStore((s) => s.locale);
   const dict = getDictionary(locale);
@@ -208,4 +215,4 @@ export function MenuPageView({ restaurant, table }: MenuPageViewProps) {
       </Modal>
     </div>
   );
-}
+      }
