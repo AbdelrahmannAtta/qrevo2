@@ -209,12 +209,15 @@ export function ProductCard({
     const locale = useLanguageStore((s) => s.locale);
     const isAr = locale === 'ar';
 
-    const variants = product.variants ?? [];
-    const hasVariants = variants.length > 0;
+    const availableVariants = product.variants.filter((v) => v.isAvailable);
+    const hasVariants = availableVariants.length > 0;
+
+    const currentPrice = product.discountPrice ?? product.basePrice;
+    const strikePrice = product.discountPrice != null ? product.basePrice : null;
 
     const displayPrice = hasVariants
-        ? Math.min(...variants.map((v) => v.discountPrice ?? v.price))
-        : (product.discountPrice ?? product.basePrice);
+        ? Math.min(...availableVariants.map((v) => v.price))
+        : currentPrice;
 
     return (
         <button
@@ -272,9 +275,9 @@ export function ProductCard({
                         {formatCurrency(displayPrice, restaurant.currencySymbol, locale)}
                     </span>
 
-                    {!hasVariants && product.discountPrice != null && (
+                    {strikePrice != null && !hasVariants && (
                         <span className="text-[10px] text-[var(--brand-text-muted)] line-through">
-                            {formatCurrency(product.basePrice, restaurant.currencySymbol, locale)}
+                            {formatCurrency(strikePrice, restaurant.currencySymbol, locale)}
                         </span>
                     )}
                 </div>

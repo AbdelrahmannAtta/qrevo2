@@ -16,21 +16,29 @@ export function ProductDetailContent({ product, restaurant }: ProductDetailConte
     const locale = useLanguageStore((s) => s.locale);
     const isAr = locale === 'ar';
 
-    const variants = product.variants ?? [];
+    const variants = product.variants;
     const hasVariants = variants.length > 0;
 
-    const [selectedId, setSelectedId] = React.useState<string | null>(variants[0]?.id ?? null);
+    const [selectedId, setSelectedId] = React.useState<string | null>(() => {
+        const pick =
+            variants.find((v) => v.isDefault && v.isAvailable) ??
+            variants.find((v) => v.isAvailable) ??
+            variants[0];
+        return pick?.id ?? null;
+    });
+
     const selected = variants.find((v) => v.id === selectedId);
 
-    const current = hasVariants && selected
-        ? {
-            price: selected.discountPrice ?? selected.price,
-            original: selected.discountPrice != null ? selected.price : null,
-        }
-        : {
-            price: product.discountPrice ?? product.basePrice,
-            original: product.discountPrice != null ? product.basePrice : null,
-        };
+    const current =
+        hasVariants && selected
+            ? {
+                price: selected.price,
+                original: selected.originalPrice ?? null,
+            }
+            : {
+                price: product.discountPrice ?? product.basePrice,
+                original: product.discountPrice != null ? product.basePrice : null,
+            };
 
     return (
         <div className="min-w-0 space-y-4">
@@ -62,9 +70,10 @@ export function ProductDetailContent({ product, restaurant }: ProductDetailConte
                                     type="button"
                                     role="radio"
                                     aria-checked={active}
+                                    disabled={!v.isAvailable}
                                     onClick={() => setSelectedId(v.id)}
                                     className={cn(
-                                        'flex min-h-10 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors',
+                                        'flex min-h-10 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                                         active
                                             ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-on-primary)]'
                                             : 'border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-text)] hover:border-[var(--brand-primary)]/60'
@@ -72,7 +81,7 @@ export function ProductDetailContent({ product, restaurant }: ProductDetailConte
                                 >
                                     <span>{tText(v.name, locale)}</span>
                                     <span className="tabular-nums opacity-80">
-                                        {formatCurrency(v.discountPrice ?? v.price, restaurant.currencySymbol, locale)}
+                                        {formatCurrency(v.price, restaurant.currencySymbol, locale)}
                                     </span>
                                 </button>
                             );
